@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796504155917,
+      "tag": "0000_restrict_telegram_inbox_to_admins",
+      "breakpoints": true
+    }
+  ]
+}
