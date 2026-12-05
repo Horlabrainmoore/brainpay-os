@@ -9,6 +9,9 @@ import {
   Zap,
   Boxes,
   SearchCode,
+  Smartphone,
+  MessageSquare,
+  Vault,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -33,10 +36,13 @@ const mainItems = [
   { title: "Payments", url: "/payments", icon: CreditCard },
   { title: "Live Blocks", url: "/blocks", icon: Boxes },
   { title: "Address Lookup", url: "/address-lookup", icon: SearchCode },
+  { title: "Wallet Setup", url: "/wallet-setup", icon: Smartphone },
+  { title: "Issuing", url: "/issuing", icon: Vault },
 ];
 
 const insightItems = [
   { title: "AI Insights", url: "/ai-insights", icon: Brain },
+  { title: "Telegram Inbox", url: "/inbox", icon: MessageSquare },
   { title: "System Logs", url: "/logs", icon: FileText },
   { title: "Settings", url: "/settings", icon: Settings },
 ];

@@ -15,6 +15,9 @@ import SettingsPage from "./pages/SettingsPage.tsx";
 import AuthPage from "./pages/AuthPage.tsx";
 import LiveBlocksPage from "./pages/LiveBlocksPage.tsx";
 import AddressTxPage from "./pages/AddressTxPage.tsx";
+import InboxPage from "./pages/InboxPage.tsx";
+import IssuingPage from "./pages/IssuingPage.tsx";
+import WalletSetupPage from "./pages/WalletSetupPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -39,6 +42,9 @@ const App = () => (
             <Route path="/blocks" element={protect(<LiveBlocksPage />)} />
             <Route path="/address-lookup" element={protect(<AddressTxPage />)} />
             <Route path="/settings" element={protect(<SettingsPage />)} />
+            <Route path="/wallet-setup" element={protect(<WalletSetupPage />)} />
+            <Route path="/inbox" element={protect(<InboxPage />)} />
+            <Route path="/issuing" element={protect(<IssuingPage />)} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
