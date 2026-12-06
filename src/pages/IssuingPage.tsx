@@ -14,6 +14,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { formatUsd, validateTransferAmount } from "@/lib/issuing";
 import { useAuth } from "@/hooks/useAuth";
+import { RECOVERY_ACTIONS_ENABLED } from "@/lib/recovery";
 import { toast } from "sonner";
 import { ArrowRight, BadgeAlert, CheckCircle2, Vault } from "lucide-react";
 
@@ -68,13 +69,13 @@ export default function IssuingPage() {
 
   const confirmTransfer = async () => {
     const parsed = validateTransferAmount(amount, available);
-    if (!parsed.ok) return;
+    if (!RECOVERY_ACTIONS_ENABLED || !parsed.ok || parsed.amount === undefined) return;
     setSubmitting(true);
     try {
       const { data, error } = await supabase.functions.invoke("issuing-transfer", { body: { amount: parsed.amount } });
       if (error) throw error;
       if (data?.ok) {
-        toast.success(`Transferred ${formatUsd(parsed.amount!)} to Issuing Balance`);
+        toast.success(`Transferred ${formatUsd(parsed.amount)} to Issuing Balance`);
         setConfirmOpen(false);
         setAmount("");
         await load();
@@ -94,7 +95,7 @@ export default function IssuingPage() {
         <div className="flex items-start gap-3 p-3 rounded-lg border border-warning/30 bg-warning/5">
           <BadgeAlert className="h-4 w-4 text-warning shrink-0 mt-0.5" />
           <p className="text-xs text-muted-foreground">
-            <span className="text-foreground font-medium">Sandbox mode.</span> These balances are simulated for testing
+            <span className="text-foreground font-medium">Sandbox mode.</span> Transfers are disabled pending approved deployment. These balances are simulated for testing
             the issuing flow. Real card issuing and money movement stay disabled until KoraPay sandbox credentials are
             connected.
           </p>
@@ -103,8 +104,7 @@ export default function IssuingPage() {
         {!balances ? (
           <div className="card-gradient rounded-lg border border-border p-6">
             <p className="text-xs text-muted-foreground">
-              No issuing account yet. Your sandbox balance is created the first time the workspace owner signs in —
-              reload this page, or contact the workspace admin.
+              No issuing account is available. Sandbox funding has not been configured; no balances or funds have been created.
             </p>
           </div>
         ) : (
@@ -146,7 +146,7 @@ export default function IssuingPage() {
                 />
                 {validation && <p className="text-[11px] text-destructive">{validation}</p>}
               </div>
-              <Button onClick={submit} disabled={!amount.trim() || Boolean(validation)}>
+              <Button onClick={submit} disabled={!RECOVERY_ACTIONS_ENABLED || !amount.trim() || Boolean(validation)}>
                 <span className="flex items-center gap-2">
                   Transfer to Issuing <ArrowRight className="h-3.5 w-3.5" />
                 </span>

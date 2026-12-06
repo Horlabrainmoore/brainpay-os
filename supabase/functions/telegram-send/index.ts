@@ -1,5 +1,5 @@
 // Sends a message as the dedicated BrainPay inbox bot and records it.
-import { corsHeaders, jsonResponse, requireAdmin, telegramApi } from "../_shared/backend.ts";
+import { corsHeaders, jsonResponse, requireAdmin, telegramApi, recoveryGuard } from "../_shared/backend.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -8,6 +8,9 @@ Deno.serve(async (req) => {
   try {
     const ctx = await requireAdmin(req);
     if (ctx instanceof Response) return ctx;
+
+    const disabled = recoveryGuard();
+    if (disabled) return disabled;
 
     const body = await req.json().catch(() => ({}));
     const chatId = body?.chat_id;

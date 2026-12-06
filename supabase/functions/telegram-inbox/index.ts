@@ -8,11 +8,15 @@ import {
   telegramConnectionKey,
   deriveTelegramWebhookSecret,
   safeEqual,
+  recoveryGuard,
 } from "../_shared/backend.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
+
+  const disabled = recoveryGuard();
+  if (disabled) return disabled;
 
   try {
     const apiKey = telegramConnectionKey();

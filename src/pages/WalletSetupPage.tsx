@@ -7,9 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { validateProjectId } from "@/lib/walletconnect";
-import { TrustConnectProvider, useConnection } from "@trustwallet/connect-react";
-import { createBIP122 } from "@trustwallet/connect-bip122-react";
-import { createWalletConnect, useWalletConnect } from "@trustwallet/connect-walletconnect/react";
+import { TrustConnectProvider, useConnection, useConnect } from "@trustwallet/connect-headless";
+import { createBIP122, mainnet } from "@trustwallet/connect-bip122-react";
+import { createWalletConnect } from "@trustwallet/connect-walletconnect";
+import { useWalletConnect } from "@trustwallet/connect-walletconnect/react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import {
@@ -26,7 +27,8 @@ const TRUST_WALLET_LINK = "https://link.trustwallet.com/wc?uri=";
 
 function PairingCard({ configured }: { configured: boolean }) {
   const { uri, generateUri, isUriLoading, error } = useWalletConnect();
-  const { isConnected, address, wallet } = useConnection({ namespaceId: "bip122" as never });
+  const { isConnected, address, wallet } = useConnection({ namespaceId: "bip122" });
+  const { disconnect, abortConnect } = useConnect({ namespaceId: "bip122" });
   const [pairing, setPairing] = useState(false);
 
   const startPairing = async () => {
@@ -69,16 +71,17 @@ function PairingCard({ configured }: { configured: boolean }) {
         <div className="space-y-2 p-3 rounded-lg bg-secondary/40 border border-border">
           <p className="text-sm font-medium text-foreground">{wallet?.name ?? "Mobile wallet"}</p>
           <code className="text-[11px] text-muted-foreground font-mono break-all">{address}</code>
+          <Button variant="outline" onClick={() => disconnect({ namespaceId: "bip122" })}>Disconnect</Button>
         </div>
       ) : configured ? (
         <div className="space-y-3">
           {uri ? (
             <div className="flex flex-col items-center gap-3">
-              <div className="bg-white p-3 rounded-lg">
+              <div className="bg-background p-3 rounded-lg">
                 <QRCode value={uri} size={180} />
               </div>
               <code className="text-[10px] text-muted-foreground font-mono break-all text-center max-w-md">{uri}</code>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap justify-center gap-2">
                 <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(uri); toast.success("Pairing link copied"); }}>
                   <Copy className="h-3.5 w-3.5" /> Copy link
                 </Button>
@@ -91,6 +94,7 @@ function PairingCard({ configured }: { configured: boolean }) {
                   <RefreshCw className="h-3.5 w-3.5" /> New code
                 </Button>
               </div>
+              <Button variant="ghost" onClick={() => abortConnect({ namespaceId: "bip122" })}>Cancel pairing</Button>
             </div>
           ) : (
             <Button onClick={startPairing} disabled={pairing || isUriLoading} className="gap-2">
@@ -122,7 +126,7 @@ export default function WalletSetupPage() {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("walletconnect_settings")
         .select("project_id")
         .eq("user_id", user.id)
@@ -131,6 +135,7 @@ export default function WalletSetupPage() {
         setProjectId(data.project_id);
         setSavedId(data.project_id);
       }
+      if (error) toast.error("Could not load wallet configuration. Retry before saving.");
       setLoading(false);
     })();
   }, [user]);
@@ -156,10 +161,10 @@ export default function WalletSetupPage() {
     }
   };
 
-  const bip122 = useMemo(() => createBIP122({ chain: "bip122:000000000019d6689c085ae165831e934c767ae9" }), []);
+  const bip122 = useMemo(() => createBIP122({ chain: mainnet }), []);
   const services = useMemo(
     () =>
-      savedId
+      savedId && validateProjectId(savedId).ok
         ? [
             createWalletConnect({
               projectId: savedId,
@@ -178,9 +183,9 @@ export default function WalletSetupPage() {
   const checks = [
     { label: "Project ID entered", done: projectId.trim().length > 0 },
     { label: "Format valid (32-character ID)", done: validateProjectId(projectId).ok },
-    { label: "Saved to your account", done: Boolean(savedId) },
+    { label: "Saved to your account", done: Boolean(savedId && savedId === projectId.trim()) },
   ];
-  const configured = Boolean(savedId && validateProjectId(savedId).ok);
+  const configured = Boolean(savedId && savedId === projectId.trim() && validateProjectId(savedId).ok);
 
   return (
     <DashboardLayout title="Mobile Wallet Setup" subtitle="WalletConnect configuration, readiness, and pairing">
@@ -197,8 +202,9 @@ export default function WalletSetupPage() {
             </p>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs text-muted-foreground">WalletConnect project ID</Label>
+            <Label htmlFor="walletconnect-project-id" className="text-xs text-muted-foreground">WalletConnect project ID</Label>
             <Input
+              id="walletconnect-project-id"
               placeholder="e.g. 3f26f51234567890abcdef1234567890"
               value={projectId}
               onChange={(e) => setProjectId(e.target.value)}

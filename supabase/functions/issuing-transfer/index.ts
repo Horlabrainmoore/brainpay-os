@@ -2,7 +2,7 @@
 // (sandbox ledger). Validation happens client- and server-side; the ledger
 // mutation runs in a security-definer SQL function so balances can never be
 // written directly by clients.
-import { corsHeaders, jsonResponse, requireAdmin } from "../_shared/backend.ts";
+import { corsHeaders, jsonResponse, requireAdmin, recoveryGuard } from "../_shared/backend.ts";
 
 const MAX_TRANSFER_USD = 1_000_000;
 
@@ -13,6 +13,9 @@ Deno.serve(async (req) => {
   try {
     const ctx = await requireAdmin(req);
     if (ctx instanceof Response) return ctx;
+
+    const disabled = recoveryGuard();
+    if (disabled) return disabled;
 
     const body = await req.json().catch(() => ({}));
     const amount = body?.amount;
