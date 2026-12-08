@@ -288,30 +288,27 @@ export type Database = {
         Row: {
           amount: number
           created_at: string
-          operation_id: string | null
-          result: Json | null
           from_balance: string
           id: string
+          operation_id: string
           to_balance: string
           user_id: string
         }
         Insert: {
           amount: number
           created_at?: string
-          operation_id?: string | null
-          result?: Json | null
           from_balance: string
           id?: string
+          operation_id: string
           to_balance: string
           user_id: string
         }
         Update: {
           amount?: number
           created_at?: string
-          operation_id?: string | null
-          result?: Json | null
           from_balance?: string
           id?: string
+          operation_id?: string
           to_balance?: string
           user_id?: string
         }

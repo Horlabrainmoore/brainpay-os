@@ -14,13 +14,15 @@ create table public.balance_transfers (
   from_balance text not null,
   to_balance text not null,
   amount numeric(18,2) not null check (amount > 0),
-  created_at timestamptz not null default now()
+  operation_id uuid not null,
+  created_at timestamptz not null default now(),
+  unique (user_id, operation_id)
 );
 
 alter table public.balance_transfers enable row level security;
 create policy "bt_select_own" on public.balance_transfers for select using (auth.uid() = user_id);
 
-create or replace function public.fund_issuing_balance(p_amount numeric)
+create or replace function public.fund_issuing_balance(p_amount numeric, p_operation_id uuid)
 returns public.user_balances
 language plpgsql
 security definer
@@ -42,6 +44,14 @@ begin
   insert into public.user_balances (user_id) values (v_user)
   on conflict (user_id) do nothing;
 
+  if exists (
+    select 1 from public.balance_transfers
+     where user_id = v_user and operation_id = p_operation_id
+  ) then
+    select * into v_row from public.user_balances where user_id = v_user;
+    return v_row;
+  end if;
+
   update public.user_balances
      set usd_available = usd_available - v_amount,
          usd_issuing = usd_issuing + v_amount,
@@ -54,12 +64,12 @@ begin
     raise exception 'insufficient USD available balance';
   end if;
 
-  insert into public.balance_transfers (user_id, from_balance, to_balance, amount)
-  values (v_user, 'usd_available', 'usd_issuing', v_amount);
+  insert into public.balance_transfers (user_id, from_balance, to_balance, amount, operation_id)
+  values (v_user, 'usd_available', 'usd_issuing', v_amount, p_operation_id);
 
   return v_row;
 end;
 $$;
 
-revoke execute on function public.fund_issuing_balance(numeric) from public, anon;
-grant execute on function public.fund_issuing_balance(numeric) to authenticated;
+revoke execute on function public.fund_issuing_balance(numeric, uuid) from public, anon;
+grant execute on function public.fund_issuing_balance(numeric, uuid) to authenticated;
