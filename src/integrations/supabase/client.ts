@@ -5,13 +5,25 @@ import { brokeredPreviewStorage } from './previewAuthStorage';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// Keep the original project host's session key when using the Cloud proxy.
+const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID || new URL(SUPABASE_URL).hostname.split('.')[0];
+const storageKey = `sb-${projectId}-auth-token`;
+const previewAuthEvents = new EventTarget();
+
+export function onPreviewSignOut(listener: () => void): () => void {
+  previewAuthEvents.addEventListener('signout', listener);
+  return () => previewAuthEvents.removeEventListener('signout', listener);
+}
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
-    storage: brokeredPreviewStorage(),
+    storageKey,
+    storage: brokeredPreviewStorage((key) => {
+      if (key === storageKey) previewAuthEvents.dispatchEvent(new Event('signout'));
+    }),
     persistSession: true,
     autoRefreshToken: true,
   }
