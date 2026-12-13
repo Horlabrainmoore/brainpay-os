@@ -50,7 +50,7 @@ function safeLocalStorage(): Storage | undefined {
  * On a Lovable preview surface, broker the auth session to the editor over
  * postMessage so the project's preview surfaces share one login; else localStorage.
  */
-export function brokeredPreviewStorage(onTombstone?: (key: string) => void): PreviewAuthStorage | undefined {
+export function brokeredPreviewStorage(): PreviewAuthStorage | undefined {
   if (typeof window === 'undefined') return undefined;
   const host = location.hostname;
   const PREVIEW_ZONES = ['lovableproject.com', 'lovableproject-dev.com', 'lovable.app', 'gpt-eng.com', 'gptengineer.run'];
@@ -58,12 +58,9 @@ export function brokeredPreviewStorage(onTombstone?: (key: string) => void): Pre
   // Read the id only from non-user-controlled host positions, so a user-named
   // preview--<name> host can't smuggle another project's id.
   const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-  const liveProjectId = onPreviewZone
-    ? new RegExp('^live--(' + UUID + ')(?:-thr[_-][a-z0-9]+)?(?=\\.|$)', 'i').exec(host)?.[1]
-    : undefined;
   const projectId = onPreviewZone
     ? (new RegExp('^(?:id-preview(?:-[a-z0-9]+)?|project)--(' + UUID + ')(?:-dev)?(?=\\.|$)', 'i').exec(host)?.[1]
-        ?? liveProjectId
+        ?? new RegExp('^live--(' + UUID + ')(?:-thr[_-][a-z0-9]+)?(?=\\.|$)', 'i').exec(host)?.[1]
         ?? new RegExp('^(' + UUID + ')(?=[.-])', 'i').exec(host)?.[1])
     : undefined;
   // lib.dom types window.parent and location.ancestorOrigins as always set, but a
@@ -79,14 +76,12 @@ export function brokeredPreviewStorage(onTombstone?: (key: string) => void): Pre
     ? /^https:\/\/([a-z0-9-]+\.)*(lovable\.dev|gptengineer\.app)$|^http:\/\/localhost:3000$/
     : /^https:\/\/([a-z0-9-]+\.)*(lovable\.dev|gptengineer\.app)$/;
   const ancestorOrigins = location.ancestorOrigins as DOMStringList | undefined;
-  const parentOrigin = ancestorOrigins?.[0];
-  if (liveProjectId && parentOrigin && !EDITOR.test(parentOrigin)) return safeLocalStorage();
-  const ancestor = parentOrigin ?? (document.referrer ? new URL(document.referrer).origin : '');
+  const ancestor = ancestorOrigins?.[0] ?? (document.referrer ? new URL(document.referrer).origin : '');
   const editorOrigins = ancestor && EDITOR.test(ancestor)
     ? [ancestor]
     : (dev ? ['https://lovable.dev', 'http://localhost:3000'] : ['https://lovable.dev']);
   const TIMEOUT = 2000;
-  const newId = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 
   const request = (type: BrokerRequestType, key: string, value?: string): Promise<BrokerReply | null> =>
     new Promise((resolve) => {
@@ -100,7 +95,7 @@ export function brokeredPreviewStorage(onTombstone?: (key: string) => void): Pre
         resolve(reply);
       };
       const onMessage = (e: MessageEvent<unknown>) => {
-        if (!editorOrigins.includes(e.origin)) return;
+        if (e.source !== parentWindow || !editorOrigins.includes(e.origin)) return;
         const reply = readBrokerReply(e.data, requestId);
         if (reply) finish(reply);
       };
@@ -112,10 +107,8 @@ export function brokeredPreviewStorage(onTombstone?: (key: string) => void): Pre
       for (const origin of editorOrigins) window.parent.postMessage(msg, origin);
     });
 
-  // Editor previews retry their first read in case the listener is still starting.
-  // Live previews fall back after one timeout and skip reads until the broker replies again.
+  // The editor may not be listening yet at the first getItem, so retry once.
   let firstGet = true;
-  let liveBrokerUnavailable = false;
   const RETRY_DELAY = 250;
   // Blocked third-party storage throws here; seeding must not break broker reads.
   const readLocal = (key: string): string | null | undefined => { try { return localStorage.getItem(key); } catch { return undefined; } };
@@ -124,25 +117,18 @@ export function brokeredPreviewStorage(onTombstone?: (key: string) => void): Pre
     getItem: async (key) => {
       // Sent with GET and REMOVE so an editor that never cached this session can check or revoke it.
       const local = readLocal(key);
-      if (liveBrokerUnavailable) return local ?? null;
       let res = await request('lovable-preview-auth:get', key, local ?? undefined);
-      if (!res) {
-        if (liveProjectId) liveBrokerUnavailable = true;
-        else if (firstGet) {
-          await new Promise<void>((resolve) => setTimeout(resolve, RETRY_DELAY));
-          res = await request('lovable-preview-auth:get', key, local ?? undefined);
-        }
+      if (!res && firstGet) {
+        await new Promise<void>((resolve) => setTimeout(resolve, RETRY_DELAY));
+        res = await request('lovable-preview-auth:get', key, local ?? undefined);
       }
       firstGet = false;
       // '' is the logout tombstone: clear the local copy too so it can't resurrect if
       // the broker later goes silent. A null value means never-synced -> keep local.
       if (res?.ok && res.value !== null) {
         if (res.value === '') {
-          if (readLocal(key) === local) {
-            if (local !== undefined) {
-              try { localStorage.removeItem(key); } catch { /* blocked storage: the editor already revoked the session */ }
-            }
-            onTombstone?.(key);
+          if (local !== undefined && readLocal(key) === local) {
+            try { localStorage.removeItem(key); } catch { /* blocked storage: the editor already revoked the session */ }
           }
           return null;
         }
@@ -157,7 +143,6 @@ export function brokeredPreviewStorage(onTombstone?: (key: string) => void): Pre
     setItem: (key, value) => {
       try { localStorage.setItem(key, value); } catch { /* blocked storage: the editor still gets the session */ }
       return request('lovable-preview-auth:set', key, value).then((res) => {
-        if (res?.ok) liveBrokerUnavailable = false;
         if (res?.ok && res.value !== null && readLocal(key) === value) {
           try {
             if (res.value === '') localStorage.removeItem(key);
@@ -169,9 +154,7 @@ export function brokeredPreviewStorage(onTombstone?: (key: string) => void): Pre
     removeItem: (key) => {
       const local = readLocal(key);
       try { localStorage.removeItem(key); } catch { /* blocked storage: the editor still revokes the session */ }
-      return request('lovable-preview-auth:remove', key, local ?? undefined).then((res) => {
-        if (res?.ok) liveBrokerUnavailable = false;
-      });
+      return request('lovable-preview-auth:remove', key, local ?? undefined).then(() => {});
     },
   };
 }
