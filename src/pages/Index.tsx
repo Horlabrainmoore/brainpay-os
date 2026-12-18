@@ -6,6 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { AddFundsDialog } from "@/components/AddFundsDialog";
+import { useBalances } from "@/hooks/useBalances";
+import { cn, formatUsd } from "@/lib/utils";
 import { Activity, ArrowDownRight, ArrowUpRight, Check, ChevronRight, CircleDot, Copy, Database, ExternalLink, GitBranch, Pause, Play, Radio, RefreshCw, Search, Server, Settings2, ShieldCheck, Terminal, Zap } from "lucide-react";
 
 const events = [
@@ -27,6 +30,8 @@ export default function Dashboard() {
   const [paused, setPaused] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const totalEvents = useMemo(() => paused ? "2.48M" : "2.51M", [paused]);
+  const { balances, error: balancesError, fundIssuingBalance } = useBalances();
+  const [fundsOpen, setFundsOpen] = useState(false);
 
   const copy = async (text: string, message: string) => {
     await navigator.clipboard.writeText(text);
@@ -51,6 +56,26 @@ export default function Dashboard() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[{ label: "Events processed", value: totalEvents, delta: "+18.4%", icon: Activity }, { label: "Events / second", value: paused ? "0" : "184.6", delta: "steady", icon: Zap }, { label: "Active consumers", value: "3 / 3", delta: "100% healthy", icon: Server }, { label: "End-to-end lag", value: "420ms", delta: "-12ms", icon: ShieldCheck }].map((metric) => <Card key={metric.label}><CardContent className="p-4 md:p-5"><div className="flex items-start justify-between gap-2"><metric.icon className="size-4 text-muted-foreground" /><span className="text-[11px] text-success">{metric.delta}</span></div><p className="mt-4 text-xl font-semibold tracking-tight md:text-2xl">{metric.value}</p><p className="mt-1 text-xs text-muted-foreground">{metric.label}</p></CardContent></Card>)}
         </div>
+
+        <div className="card-gradient rounded-lg border border-border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p className="text-xs text-muted-foreground">Issuing Balance</p>
+            <p className="text-2xl font-bold text-foreground">{balances ? formatUsd(balances.usdIssuing) : "—"}</p>
+            <p className={cn("text-xs font-mono", balancesError ? "text-destructive" : "text-muted-foreground")}>
+              {balancesError ?? `USD Available: ${balances ? formatUsd(balances.usdAvailable) : "—"}`}
+            </p>
+          </div>
+          <Button size="sm" onClick={() => setFundsOpen(true)} disabled={!balances}>Add Funds</Button>
+        </div>
+        {balances && (
+          <AddFundsDialog
+            open={fundsOpen}
+            onOpenChange={setFundsOpen}
+            usdAvailable={balances.usdAvailable}
+            usdIssuing={balances.usdIssuing}
+            onConfirm={fundIssuingBalance}
+          />
+        )}
 
         <Card>
           <CardHeader className="flex flex-col gap-4 border-b pb-4 md:flex-row md:items-center md:justify-between"><div><CardTitle className="text-sm">Pipeline topology</CardTitle><p className="mt-1 text-xs text-muted-foreground">Live event flow from source to your application.</p></div><div className="flex items-center gap-2"><Badge variant="secondary" className="font-mono text-[10px]">us-east-1</Badge><Button variant="ghost" size="sm" onClick={() => setPaused(!paused)}>{paused ? <Play data-icon="inline-start" /> : <Pause data-icon="inline-start" />}{paused ? "Resume" : "Pause"}</Button></div></CardHeader>
