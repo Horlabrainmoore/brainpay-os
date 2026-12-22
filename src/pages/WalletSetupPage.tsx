@@ -9,7 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { validateProjectId } from "@/lib/walletconnect";
 import { TrustConnectProvider, useConnection } from "@trustwallet/connect-react";
 import { createBIP122 } from "@trustwallet/connect-bip122-react";
-import { createWalletConnect, useWalletConnect } from "@trustwallet/connect-walletconnect/react";
+import { createWalletConnect } from "@trustwallet/connect-walletconnect";
+import { useWalletConnect } from "@trustwallet/connect-walletconnect/react";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import {
