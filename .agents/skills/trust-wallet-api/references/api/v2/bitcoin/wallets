@@ -1,0 +1,10 @@
+curl https://app.chaingateway.io/api/v2/bitcoin/wallets \
+  --request POST \
+  --header 'Accept: application/json' \
+  --header 'X-Network: mainnet' \
+  --header 'Authorization: ' \
+  --header 'Content-Type: application/json' \
+  --header 'Authorization: Bearer ON0ICXPEVl7mfuEk9JcIrYpBe2kXvG1Cb7L5xvFdb0fc4c02' \
+  --data '{
+  "password": "BigBrain@2030"
+}'
