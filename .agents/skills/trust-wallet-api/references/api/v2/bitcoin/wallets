@@ -23,3 +23,11 @@ curl https://app.chaingateway.io/api/v2/bitcoin/wallets/hrCn25To57b88dbwVW8ITSgm
   --header 'Authorization: ' \
   --header 'Content-Type: application/json' \
   --header 'Authorization: Bearer ON0ICXPEVl7mfuEk9JcIrYpBe2kXvG1Cb7L5xvFdb0fc4c02'
+{
+  "status": 201,
+  "ok": true,
+  "message": "Address created",
+  "data": {
+    "address": "bc1qtp9tmejpzg63t8z3rfzgv5v9sqyh64art6wvzz"
+  }
+}
