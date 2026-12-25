@@ -15,4 +15,11 @@ curl https://app.chaingateway.io/api/v2/bitcoin/wallets \
   "data": {
     "bitcoinwallet": "hrCn25To57b88dbwVW8ITSgmL5iRiK"
   }
-}
+},
+curl https://app.chaingateway.io/api/v2/bitcoin/wallets/hrCn25To57b88dbwVW8ITSgmL5iRiK/addresses \
+  --request POST \
+  --header 'Accept: application/json' \
+  --header 'X-Network: mainnet' \
+  --header 'Authorization: ' \
+  --header 'Content-Type: application/json' \
+  --header 'Authorization: Bearer ON0ICXPEVl7mfuEk9JcIrYpBe2kXvG1Cb7L5xvFdb0fc4c02'
