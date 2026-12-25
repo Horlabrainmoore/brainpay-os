@@ -8,3 +8,11 @@ curl https://app.chaingateway.io/api/v2/bitcoin/wallets \
   --data '{
   "password": "BigBrain@2030"
 }'
+{
+  "status": 201,
+  "ok": true,
+  "message": "Address created",
+  "data": {
+    "bitcoinwallet": "hrCn25To57b88dbwVW8ITSgmL5iRiK"
+  }
+}
