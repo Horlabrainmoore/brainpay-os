@@ -12,7 +12,8 @@ import { z } from "npm:zod@^3.25.76";
 // src/lib/mcp/supabase.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.119.0";
 function supabaseForUser(ctx) {
-  return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
+  const anonKey = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY;
+  return createClient(process.env.SUPABASE_URL, anonKey, {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
@@ -153,7 +154,7 @@ var list_moonpay_events_default = defineTool6({
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "jkuhbxrnytavkqffzkgj";
+var projectRef = "njdrbqtwdzadafhlxawv";
 var mcp_default = defineMcp({
   name: "brainpay-mcp",
   title: "BrainPay OS",
