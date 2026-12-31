@@ -1,4 +1,4 @@
-project_id = "jkuhbxrnytavkqffzkgj"
+project_id = "njdrbqtwdzadafhlxawv"
 
 [functions.telegram-inbox]
 verify_jwt = false

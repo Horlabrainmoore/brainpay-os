@@ -58,8 +58,14 @@ Deno.serve(async (req) => {
     return json({ error: "The configured BTC Direct live API address is invalid." });
   }
   const returnUrl = new URL(order.returnUrl);
+  const requestOrigin = req.headers.get("Origin");
+  const appOrigin = (Deno.env.get("APP_ORIGIN") ?? "").replace(/\/$/, "");
   const allowedReturnHosts = new Set(["brainpay-os.lovable.app", "id-preview--a235ec03-0f1c-41ca-ae58-7e66f78d23ea.lovable.app"]);
-  if (returnUrl.protocol !== "https:" || !allowedReturnHosts.has(returnUrl.hostname) || returnUrl.pathname !== "/buy") {
+  const trustedOrigin =
+    allowedReturnHosts.has(returnUrl.hostname) ||
+    (requestOrigin !== null && returnUrl.origin === requestOrigin) ||
+    (appOrigin !== "" && returnUrl.origin === appOrigin);
+  if (returnUrl.protocol !== "https:" || !trustedOrigin || returnUrl.pathname !== "/buy") {
     return json({ error: "The return address must point back to the BrainPay Buy page." }, 400);
   }
   const partnerOrderIdentifier = crypto.randomUUID();

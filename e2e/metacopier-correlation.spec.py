@@ -64,8 +64,8 @@ async def main():
             assert pattern.match(t.strip()), f"chip text {t!r} does not match cid pattern"
 
         # 5. Cross-check against the DB: fetch the newest correlation_id via the anon REST API
-        supa_url = os.environ.get("LOVABLE_BROWSER_SUPABASE_URL") or "https://jkuhbxrnytavkqffzkgj.supabase.co"
-        anon = os.environ.get("LOVABLE_BROWSER_SUPABASE_ANON_KEY") or "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImprdWhieHJueXRhdmtxZmZ6a2dqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NjI1MTksImV4cCI6MjA5MzIzODUxOX0.OxHr0nZnsH79KMFh-DMEcntskkp3GFW0QnLeTt2ZP6A"
+        supa_url = os.environ.get("SUPABASE_URL") or os.environ.get("LOVABLE_BROWSER_SUPABASE_URL") or ""
+        anon = os.environ.get("SUPABASE_ANON_KEY") or os.environ.get("LOVABLE_BROWSER_SUPABASE_ANON_KEY") or ""
         token = os.environ.get("LOVABLE_BROWSER_SUPABASE_ACCESS_TOKEN")
         db = await page.request.get(
             f"{supa_url}/rest/v1/metacopier_proxy_logs?select=correlation_id&order=created_at.desc&limit=1",
