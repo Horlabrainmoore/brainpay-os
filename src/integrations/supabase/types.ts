@@ -22,6 +22,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           base_url: string
           last_test_at?: string | null
@@ -45,6 +46,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           available_usd?: number
           issuing_usd?: number
@@ -70,6 +72,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_usd: number
           created_at?: string
@@ -105,6 +108,7 @@ export type Database = {
           status: number | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           correlation_id?: string
           created_at?: string
@@ -145,6 +149,7 @@ export type Database = {
           transaction_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           base_amount?: number | null
@@ -187,6 +192,7 @@ export type Database = {
           user_id: string
           wallet_address: string | null
         }
+        ComputedFields: never
         Insert: {
           api_key?: string | null
           created_at?: string
@@ -231,6 +237,7 @@ export type Database = {
           webhook_url: string | null
           weekly_summary: boolean
         }
+        ComputedFields: never
         Insert: {
           email_alerts?: boolean
           notify_payment?: boolean
@@ -274,6 +281,7 @@ export type Database = {
           scopes: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approved?: boolean
           client_id?: string | null
@@ -307,6 +315,7 @@ export type Database = {
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           country?: string | null
@@ -333,17 +342,18 @@ export type Database = {
         Row: {
           chat_id: number
           created_at: string
-          raw: Json
+          raw: NonNullable<Json>
           sender_id: number | null
           sender_name: string | null
           sender_username: string | null
           text: string | null
           update_id: number
         }
+        ComputedFields: never
         Insert: {
           chat_id: number
           created_at?: string
-          raw: Json
+          raw: NonNullable<Json>
           sender_id?: number | null
           sender_name?: string | null
           sender_username?: string | null
@@ -353,7 +363,7 @@ export type Database = {
         Update: {
           chat_id?: number
           created_at?: string
-          raw?: Json
+          raw?: NonNullable<Json>
           sender_id?: number | null
           sender_name?: string | null
           sender_username?: string | null
@@ -373,6 +383,7 @@ export type Database = {
           status: string
           tone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           draft_text: string
@@ -406,6 +417,7 @@ export type Database = {
           telegram_message_id: number | null
           text: string
         }
+        ComputedFields: never
         Insert: {
           chat_id: number
           created_at?: string
@@ -443,6 +455,7 @@ export type Database = {
           symbol: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           confidence?: number | null
@@ -480,19 +493,20 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           status: string
           type: string
           usd_value: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           asset: string
           created_at?: string
           description?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           status?: string
           type: string
           usd_value?: number
@@ -504,7 +518,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           status?: string
           type?: string
           usd_value?: number
@@ -524,6 +538,7 @@ export type Database = {
           provider: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           encrypted_key: string
@@ -554,6 +569,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -572,6 +588,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           project_id?: string
           updated_at?: string
@@ -594,12 +611,13 @@ export type Database = {
           id: string
           last_attempt_at: string | null
           next_retry_at: string | null
-          payload: Json
+          payload: NonNullable<Json>
           response_summary: string | null
           status: string
           url: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -609,7 +627,7 @@ export type Database = {
           id?: string
           last_attempt_at?: string | null
           next_retry_at?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           response_summary?: string | null
           status?: string
           url: string
@@ -624,7 +642,7 @@ export type Database = {
           id?: string
           last_attempt_at?: string | null
           next_retry_at?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           response_summary?: string | null
           status?: string
           url?: string
