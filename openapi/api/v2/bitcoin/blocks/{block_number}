@@ -1,0 +1,13 @@
+$.ajax({
+  url: "https://app.chaingateway.io/api/v2/bitcoin/blocks/0xbEA640f2BB84082Df3bFA459774c4A5b496CA054",
+  method: "GET",
+  processData: false,
+  contentType: false,
+  beforeSend(xhr) {
+    xhr.setRequestHeader("X-Network", "mainnet");
+    xhr.setRequestHeader("Authorization", "");
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.setRequestHeader("Authorization", "Bearer YOUR_SECRET_TOKEN");
+  },
+  data: null
+}).done((response) => console.log(response));
