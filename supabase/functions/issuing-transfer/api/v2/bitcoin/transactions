@@ -1,0 +1,14 @@
+$.ajax({
+  url: "https://app.chaingateway.io/api/v2/bitcoin/transactions",
+  method: "POST",
+  processData: false,
+  contentType: false,
+  beforeSend(xhr) {
+    xhr.setRequestHeader("Accept", "application/json");
+    xhr.setRequestHeader("X-Network", "mainnet");
+    xhr.setRequestHeader("Authorization", "");
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.setRequestHeader("Authorization", "Bearer YOUR_SECRET_TOKEN");
+  },
+  data: "{\"to\":\"bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq\",\"amount\":0.0001,\"walletname\":\"mywallet\",\"password\":\"mypassword\",\"subtractfee\":true,\"speed\":\"fast\"}"
+}).done((response) => console.log(response));
