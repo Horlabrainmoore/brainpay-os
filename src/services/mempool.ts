@@ -6,7 +6,7 @@ export type AddressStats = Awaited<ReturnType<typeof client.bitcoin.addresses.ge
 export type FeeEstimate = Awaited<ReturnType<typeof client.bitcoin.fees.getFeesRecommended>>;
 export type BlockStats = Awaited<ReturnType<typeof client.bitcoin.blocks.getBlock>>;
 export type TransactionData = Awaited<ReturnType<typeof client.bitcoin.transactions.getTx>>;
-export type MempoolStats = Awaited<ReturnType<typeof client.bitcoin.mempool.getMempoolInfo>>;
+export type MempoolStats = Awaited<ReturnType<typeof client.bitcoin.mempool.getMempool>>;
 
 export async function getAddressUtxos(address: string) {
   const { bitcoin } = client;
@@ -25,11 +25,11 @@ export async function getTransaction(txid: string) {
 
 export const getAddressStats = (address: string) => client.bitcoin.addresses.getAddress({ address });
 export const getAddressTransactions = (address: string, from = 0, to = 24) =>
-  client.bitcoin.addresses.getAddressTxs({ address, start_index: from, end_index: to });
+  client.bitcoin.addresses.getAddressTxs({ address }).then((txs) => txs.slice(from, to + 1));
 export const getFeeEstimates = () => client.bitcoin.fees.getFeesRecommended();
 export const getBlock = (hashOrHeight: string | number) =>
   client.bitcoin.blocks.getBlock({ hash: String(hashOrHeight) });
-export const getMempoolStats = () => client.bitcoin.mempool.getMempoolInfo();
+export const getMempoolStats = () => client.bitcoin.mempool.getMempool();
 export const getMempoolRecentTxs = (count = 10) =>
   client.bitcoin.mempool.getMempoolTxids().then((txids) => Promise.all(txids.slice(0, count).map(getTransaction)));
 

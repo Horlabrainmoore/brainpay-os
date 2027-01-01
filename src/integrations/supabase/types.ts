@@ -304,6 +304,115 @@ export type Database = {
         }
         Relationships: []
       }
+      onramp_sessions: {
+        Row: {
+          asset: string
+          created_at: string
+          environment: string
+          error_code: string | null
+          fiat_currency: string
+          id: string
+          network: string
+          partner_ref: string
+          requested_amount: number
+          status: string
+          updated_at: string
+          user_id: string
+          wallet_address: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset: string
+          created_at?: string
+          environment?: string
+          error_code?: string | null
+          fiat_currency?: string
+          id?: string
+          network: string
+          partner_ref: string
+          requested_amount: number
+          status?: string
+          updated_at?: string
+          user_id: string
+          wallet_address: string
+        }
+        Update: {
+          asset?: string
+          created_at?: string
+          environment?: string
+          error_code?: string | null
+          fiat_currency?: string
+          id?: string
+          network?: string
+          partner_ref?: string
+          requested_amount?: number
+          status?: string
+          updated_at?: string
+          user_id?: string
+          wallet_address?: string
+        }
+        Relationships: []
+      }
+      onramp_transactions: {
+        Row: {
+          amount: number
+          asset: string
+          created_at: string
+          event_at: string
+          fiat_amount: number
+          fiat_currency: string
+          id: string
+          network: string
+          provider_transaction_id: string
+          session_id: string
+          status: string
+          tx_hash: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          asset: string
+          created_at?: string
+          event_at: string
+          fiat_amount?: number
+          fiat_currency?: string
+          id?: string
+          network: string
+          provider_transaction_id: string
+          session_id: string
+          status: string
+          tx_hash?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          asset?: string
+          created_at?: string
+          event_at?: string
+          fiat_amount?: number
+          fiat_currency?: string
+          id?: string
+          network?: string
+          provider_transaction_id?: string
+          session_id?: string
+          status?: string
+          tx_hash?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "onramp_transactions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "onramp_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -655,6 +764,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_onramp_update: {
+        Args: {
+          p_amount: number
+          p_asset: string
+          p_event_at: string
+          p_fiat_amount: number
+          p_fiat_currency: string
+          p_network: string
+          p_ref: string
+          p_status: string
+          p_transaction_id: string
+          p_tx_hash: string
+          p_wallet: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -28,6 +28,7 @@ import InboxPage from "./pages/InboxPage.tsx";
 import IssuingPage from "./pages/IssuingPage.tsx";
 import BuyCryptoPage from "./pages/BuyCryptoPage";
 import ExchangeSettingsPage from "./pages/ExchangeSettingsPage";
+import DepositsPage from "./pages/DepositsPage";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -49,6 +50,8 @@ const App = () => (
               <Route path="/wallets" element={protect(<WalletsPage />)} />
               <Route path="/wallets/utxos" element={protect(<WalletUtxosPage />)} />
               <Route path="/trading" element={protect(<TradingPage />)} />
+              <Route path="/deposits" element={protect(<DepositsPage />)} />
+              <Route path="/admin/onramp" element={protect(<DepositsPage admin />)} />
               <Route path="/payments" element={protect(<PaymentsPage />)} />
               <Route path="/ai-insights" element={protect(<AIInsightsPage />)} />
               <Route path="/logs" element={protect(<LogsPage />)} />

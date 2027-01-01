@@ -46,6 +46,7 @@ const mainItems = [
   { title: "MoonPay", url: "/moonpay", icon: Coins },
   { title: "Exchange", url: "/exchange", icon: CandlestickChart },
   { title: "Buy Crypto", url: "/buy", icon: ShoppingCart },
+  { title: "Coinbase Deposits", url: "/deposits", icon: Coins },
   { title: "Payments", url: "/payments", icon: CreditCard },
   { title: "Live Blocks", url: "/blocks", icon: Boxes },
   { title: "Address Lookup", url: "/address-lookup", icon: SearchCode },

@@ -19,7 +19,7 @@ export function MempoolFeeCharts() {
       { tier: "Fastest", rate: fees.fastestFee },
       { tier: "30min", rate: fees.halfHourFee },
       { tier: "1h", rate: fees.hourFee },
-      { tier: "Economy", rate: fees.economyFee },
+      { tier: "Economy", rate: ("economyFee" in fees ? Number(fees.economyFee) : fees.hourFee) },
       { tier: "Minimum", rate: fees.minimumFee },
     ];
   }, [fees]);

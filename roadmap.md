@@ -17,3 +17,9 @@
 - [ ] Verify live market data + account endpoints with real exchange (needs an API host that permits the server's region and valid credentials)
 - [x] BTC Direct Buy page, protected checkout handler, and mainnet address validation
 - [ ] BTC Direct sandbox checkout verification (requires confirmed sandbox credentials and a user-provided Bitcoin mainnet address)
+
+## Current request
+- [ ] Clear carried-over build errors and verify protected wallet setup.
+- [ ] Finish guarded MetaCopier order review; actual execution awaits sandbox verification.
+- [ ] Add Coinbase deposit sessions, verified webhook tracking, and admin transaction view.
+- [ ] Verify Coinbase live checkout and webhook delivery (requires CDP credentials and subscription setup).

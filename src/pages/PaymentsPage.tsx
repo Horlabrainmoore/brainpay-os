@@ -1,3 +1,4 @@
+import { CoinbaseDepositModal } from "@/components/CoinbaseDepositModal";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { MetricCard } from "@/components/MetricCard";
 import { TransactionList } from "@/components/TransactionList";
@@ -67,6 +68,7 @@ export default function PaymentsPage() {
   return (
     <DashboardLayout title="Payments" subtitle="Process and route payments">
       <div className="space-y-6">
+        <div className="flex justify-end"><CoinbaseDepositModal /></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard title="Total Processed" value="$12,450" change="+18%" changeType="positive" icon={CreditCard} subtitle="this month" />
           <MetricCard title="Fees Saved" value="$342" change="via crypto routing" changeType="positive" icon={Zap} />

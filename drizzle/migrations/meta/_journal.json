@@ -8,6 +8,13 @@
       "when": 1793922327526,
       "tag": "0000_issuing_telegram_walletconnect",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798834170579,
+      "tag": "0001_coinbase_onramp",
+      "breakpoints": true
     }
   ]
 }

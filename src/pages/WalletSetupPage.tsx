@@ -7,8 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { validateProjectId } from "@/lib/walletconnect";
-import { TrustConnectProvider, useConnection } from "@trustwallet/connect-react";
-import { createBIP122 } from "@trustwallet/connect-bip122-react";
+import { TrustConnectProvider, useConnection } from "@trustwallet/connect-headless";
+import { createBIP122, mainnet } from "@trustwallet/connect-bip122-react";
 import { createWalletConnect } from "@trustwallet/connect-walletconnect";
 import { useWalletConnect } from "@trustwallet/connect-walletconnect/react";
 import QRCode from "react-qr-code";
@@ -27,7 +27,7 @@ const TRUST_WALLET_LINK = "https://link.trustwallet.com/wc?uri=";
 
 function PairingCard({ configured }: { configured: boolean }) {
   const { uri, generateUri, isUriLoading, error } = useWalletConnect();
-  const { isConnected, address, wallet } = useConnection({ namespaceId: "bip122" as never });
+  const { isConnected, address, wallet } = useConnection({ namespaceId: "bip122" });
   const [pairing, setPairing] = useState(false);
 
   const startPairing = async () => {
@@ -157,7 +157,7 @@ export default function WalletSetupPage() {
     }
   };
 
-  const bip122 = useMemo(() => createBIP122({ chain: "bip122:000000000019d6689c085ae165831e934c767ae9" }), []);
+  const bip122 = useMemo(() => createBIP122({ chain: mainnet }), []);
   const services = useMemo(
     () =>
       savedId

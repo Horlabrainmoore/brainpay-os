@@ -154,7 +154,7 @@ var list_moonpay_events_default = defineTool6({
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "njdrbqtwdzadafhlxawv";
+var projectRef = "jkuhbxrnytavkqffzkgj";
 var mcp_default = defineMcp({
   name: "brainpay-mcp",
   title: "BrainPay OS",

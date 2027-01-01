@@ -1,3 +1,4 @@
+import type { MetaCopierSymbol } from "./metacopier-orders";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface MetaCopierAccount {
@@ -97,6 +98,10 @@ function arr<T>(x: unknown): T[] {
 }
 
 export const metacopier = {
+  async getSymbols(accountId: string): Promise<MetaCopierSymbol[]> {
+    const raw = await call<unknown>(`/rest/api/v1/accounts/${encodeURIComponent(accountId)}/symbols`);
+    return arr<MetaCopierSymbol>(raw);
+  },
   async listAccounts(): Promise<MetaCopierAccount[]> {
     const raw = await call<unknown>("/rest/api/v1/accounts");
     return arr<MetaCopierAccount>(raw);

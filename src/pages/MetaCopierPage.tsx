@@ -1,3 +1,6 @@
+import { MetaCopierOrderTicket } from "@/components/MetaCopierOrderTicket";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/DashboardLayout";
@@ -126,10 +129,13 @@ function PerformanceGrid({ perf }: { perf: MetaCopierPerformance }) {
 }
 
 export default function MetaCopierPage() {
+  const { user } = useAuth();
+  const roleQ = useQuery({queryKey: ["mc-admin", user?.id], enabled: !!user, queryFn: async () => { const {data,error} = await supabase.rpc("has_role", {_user_id:user!.id,_role:"admin"}); if(error) throw error; return data === true; }});
   const [accountId, setAccountId] = useState<string | undefined>();
 
   const accountsQ = useQuery({
-    queryKey: ["mc-accounts"],
+    queryKey: ["mc-accounts", user?.id],
+    enabled: roleQ.data === true,
     queryFn: () => metacopier.listAccounts(),
     retry: false,
   });
@@ -143,20 +149,20 @@ export default function MetaCopierPage() {
   const positionsQ = useQuery({
     queryKey: ["mc-positions", accountId],
     queryFn: () => metacopier.getPositions(accountId!),
-    enabled: !!accountId,
+    enabled: !!accountId && roleQ.data === true,
     refetchInterval: 15000,
   });
 
   const historyQ = useQuery({
     queryKey: ["mc-history", accountId],
     queryFn: () => metacopier.getHistoryPositions(accountId!, { size: 100 }),
-    enabled: !!accountId,
+    enabled: !!accountId && roleQ.data === true,
   });
 
   const perfQ = useQuery({
     queryKey: ["mc-perf", accountId],
     queryFn: () => metacopier.getPerformanceMetrics(accountId!),
-    enabled: !!accountId,
+    enabled: !!accountId && roleQ.data === true,
   });
 
   const selectedAccount = useMemo(
@@ -173,6 +179,8 @@ export default function MetaCopierPage() {
 
   const apiError = accountsQ.error as Error | undefined;
 
+  if(roleQ.isPending) return <DashboardLayout title="MetaCopier"><p>Checking administrator access…</p></DashboardLayout>;
+  if(roleQ.data !== true) return <DashboardLayout title="MetaCopier"><p role="alert">Administrator access required for shared MetaCopier accounts.</p></DashboardLayout>;
   return (
     <DashboardLayout title="MetaCopier" subtitle="Live copy-trading accounts via MetaCopier API">
       <div className="space-y-4">
@@ -226,6 +234,7 @@ export default function MetaCopierPage() {
           )}
         </Card>
 
+        <MetaCopierOrderTicket key={accountId ?? "none"} accountId={accountId} />
         <Tabs defaultValue="positions" className="space-y-3">
           <TabsList>
             <TabsTrigger value="positions">Open positions</TabsTrigger>
